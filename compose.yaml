@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    container_name: sql-in-depth-lab
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: course-pass-123
+    ports:
+      - "5435:5432"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./data:/data:ro
+      - sql-in-depth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d itsm -tAc 'select 1 from jobs limit 1' | grep -q 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 80
+      start_period: 60s
+
+volumes:
+  sql-in-depth-data:
