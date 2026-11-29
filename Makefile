@@ -1,4 +1,4 @@
-.PHONY: up down reset dvd itsm
+.PHONY: up down reset dvd itsm timescale-up timescale-down timescale-reset itsm-ts
 
 up:
 	docker compose up -d --wait
@@ -15,3 +15,16 @@ dvd:
 
 itsm:
 	docker compose exec db psql -U postgres -d itsm
+
+timescale-up:
+	docker compose --profile timescale up -d --wait timescale
+
+timescale-down:
+	docker compose --profile timescale rm -sf timescale
+
+timescale-reset: timescale-down
+	docker volume rm -f sql-in-depth-timescale-data
+	$(MAKE) timescale-up
+
+itsm-ts:
+	docker compose exec timescale psql -U postgres -d itsm_ts

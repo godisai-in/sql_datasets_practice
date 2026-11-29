@@ -18,5 +18,31 @@ services:
       retries: 80
       start_period: 60s
 
+  # Optional TimescaleDB server with the same data plus itsm_ts. Start it with: make timescale-up
+  timescale:
+    image: timescale/timescaledb:latest-pg17
+    container_name: sql-in-depth-timescale
+    profiles: ["timescale"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: course-pass-123
+    ports:
+      - "5436:5432"
+    volumes:
+      - ./init/10-load.sh:/docker-entrypoint-initdb.d/010_load.sh:ro
+      - ./timescale/20-timescale.sh:/docker-entrypoint-initdb.d/020_timescale.sh:ro
+      - ./timescale:/timescale:ro
+      - ./data:/data:ro
+      - sql-in-depth-timescale-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP is closed until the first-start loading has finished.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U postgres -d itsm_ts -tAc 'select 1 from timescaledb_information.hypertables' | grep -q 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 80
+      start_period: 60s
+
 volumes:
   sql-in-depth-data:
+  sql-in-depth-timescale-data:
+    name: sql-in-depth-timescale-data
