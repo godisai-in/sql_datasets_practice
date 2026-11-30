@@ -13,6 +13,8 @@ https://godisai.in/courses/sql-in-depth/docs/setup.html
 
 ## Docker
 
+Without `make`, use `docker compose up -d --wait` and `docker compose exec db psql -U postgres -d dvdrental`.
+
 ```bash
 make up              # PostgreSQL on port 5435 with dvdrental and itsm
 make dvd             # psql on dvdrental
@@ -33,6 +35,20 @@ With PostgreSQL 17 already installed, set `PGPASSWORD` (and `PGHOST`, `PGPORT`, 
 bash scripts/load.sh              # dvdrental and itsm
 bash scripts/load.sh timescale    # itsm_ts, after installing the TimescaleDB extension
 ```
+
+## Connect with DBeaver
+
+Install DBeaver Community from https://dbeaver.io/download/, start PostgreSQL, then choose Database, New Database Connection, PostgreSQL.
+
+| Field | Docker | Regular install |
+|---|---|---|
+| Host | `localhost` | `localhost` |
+| Port | `5435` (TimescaleDB server: `5436`) | `5432` |
+| Database | `dvdrental` | `dvdrental` |
+| Username | `postgres` | `postgres` |
+| Password | `course-pass-123` | the password you chose |
+
+On the PostgreSQL tab tick Show all databases. Press Test Connection, let DBeaver download the driver, then Finish.
 
 ## Files
 
