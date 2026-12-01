@@ -12,7 +12,8 @@ services:
       - ./data:/data:ro
       - sql-in-depth-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "psql -U postgres -d itsm -tAc 'select 1 from jobs limit 1' | grep -q 1"]
+      # TCP is closed until the first-start loading has finished.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U postgres -d itsm -tAc 'select 1 from jobs limit 1' | grep -q 1"]
       interval: 3s
       timeout: 5s
       retries: 80
